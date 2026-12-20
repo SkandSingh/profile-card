@@ -9,15 +9,20 @@
     const savedTheme = localStorage.getItem(storageKey);
     if (savedTheme === 'light' || savedTheme === 'dark') {
       chosenTheme = savedTheme;
-      root.dataset.theme = savedTheme;
     }
   } catch {
     // The toggle still works for the current page.
   }
 
+  function applyTheme() {
+    root.dataset.theme = chosenTheme || (systemTheme.matches ? 'dark' : 'light');
+  }
+
+  applyTheme();
+
   document.addEventListener('DOMContentLoaded', () => {
     const themeToggle = document.querySelector('.theme-toggle');
-    const themeIcon = document.querySelector('#theme-icon');
+    const themeLabel = document.querySelector('#theme-label');
     const emailLink = document.querySelector('#email-link');
     const copyButton = document.querySelector('#copy-email');
     const copyStatus = document.querySelector('#copy-status');
@@ -28,13 +33,11 @@
     let toastResetTimer;
     let copyPending = false;
 
-    function isDark() {
-      return chosenTheme ? chosenTheme === 'dark' : systemTheme.matches;
-    }
-
     function syncThemeButton() {
-      themeToggle.setAttribute('aria-pressed', String(isDark()));
-      themeIcon.textContent = isDark() ? '☀' : '☾';
+      applyTheme();
+      const nextMode = root.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode';
+      themeLabel.textContent = nextMode;
+      themeToggle.setAttribute('aria-label', nextMode);
     }
 
     syncThemeButton();
@@ -44,8 +47,7 @@
     systemTheme.addEventListener('change', syncThemeButton);
 
     themeToggle.addEventListener('click', () => {
-      chosenTheme = isDark() ? 'light' : 'dark';
-      root.dataset.theme = chosenTheme;
+      chosenTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
       syncThemeButton();
       try {
         localStorage.setItem(storageKey, chosenTheme);

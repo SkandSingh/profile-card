@@ -61,7 +61,7 @@
       copyToast.classList.remove('is-visible');
       manualEmail.hidden = true;
       // Keep the message in place while the toast fades out.
-      toastResetTimer = setTimeout(() => { copyStatus.textContent = ''; }, 180);
+      toastResetTimer = setTimeout(() => { copyStatus.textContent = ''; }, 200);
     }
 
     manualEmail.addEventListener('blur', hideCopyFeedback);

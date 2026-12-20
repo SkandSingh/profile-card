@@ -14,6 +14,9 @@
   --shadow: #253d2920;
   --page-glow: none;
   --card-shadow: 0 18px 55px var(--shadow);
+  --card-raised-shadow: 0 24px 64px #253d2933, 0 6px 16px #253d2914;
+  --badge-glow: #215b4833;
+  --interaction-timing: 200ms ease-out;
 }
 
 :root[data-theme="dark"] {
@@ -31,6 +34,8 @@
   --shadow: #0006;
   --page-glow: radial-gradient(ellipse 34rem 27rem at center, #2f58454d, transparent);
   --card-shadow: 0 4px 12px #0005, 0 24px 64px var(--shadow);
+  --card-raised-shadow: 0 8px 20px #0007, 0 30px 76px #0009;
+  --badge-glow: #b8efcf40;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -92,6 +97,7 @@ h1 {
 
 .skills li {
   padding: 5px 12px;
+  border: 1px solid transparent;
   border-radius: 999px;
   background: var(--tint);
   color: var(--accent);
@@ -117,7 +123,24 @@ a, button {
 }
 
 a { text-underline-offset: .22em; }
-a:hover { text-decoration-thickness: 2px; }
+
+.contacts a { position: relative; border-radius: 4px; }
+
+.contacts a::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(50% - .75em);
+  border-bottom: 2px solid currentColor;
+  transform: scaleX(var(--underline-scale, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.contacts a:focus-visible {
+  text-decoration: none;
+  --underline-scale: 1;
+}
 
 button {
   gap: 7px;
@@ -129,7 +152,37 @@ button {
   cursor: pointer;
 }
 
-button:hover, .skills li:hover { background: var(--hover); }
+button:focus-visible, button:active {
+  background: var(--hover);
+  border-color: var(--accent);
+}
+
+.profile:has(:focus-visible) { box-shadow: var(--card-raised-shadow); }
+
+@media (hover: hover) {
+  .profile:hover {
+    box-shadow: var(--card-raised-shadow);
+    --card-lift: -4px;
+  }
+
+  .skills li:hover {
+    background: var(--hover);
+    border-color: var(--accent);
+    box-shadow: 0 0 12px var(--badge-glow);
+    --interaction-lift: -2px;
+    --interaction-scale: 1.04;
+  }
+
+  button:hover {
+    background: var(--hover);
+    border-color: var(--accent);
+    --interaction-lift: -2px;
+  }
+
+  .contacts a { text-decoration: none; }
+  .contacts a:hover { --underline-scale: 1; }
+}
+
 .theme-icon {
   display: grid;
   width: 1.2em;
@@ -200,17 +253,28 @@ button:hover, .skills li:hover { background: var(--hover); }
 /* Enable motion after the initial theme has been applied. */
 @media (prefers-reduced-motion: no-preference) {
   .ready :is(body, .profile, .monogram, .role, .bio, li, footer, a, button) {
-    transition: background-color 180ms ease, color 180ms ease,
-      border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+    transition: background-color var(--interaction-timing), color var(--interaction-timing),
+      border-color var(--interaction-timing), box-shadow var(--interaction-timing),
+      transform var(--interaction-timing);
   }
 
-  button:hover, .skills li:hover { transform: translateY(-2px); }
+  .profile { transform: translateY(var(--card-lift, 0px)); }
 
-  .ready .theme-icon > span { transition: opacity 180ms ease, transform 180ms ease; }
+  .skills li, button {
+    transform: translateY(var(--interaction-lift, 0px)) scale(var(--interaction-scale, 1));
+  }
+
+  button:focus-visible { --interaction-lift: -2px; }
+  button:active { transform: scale(.97); }
+
+  .ready .contacts a::after { transition: transform var(--interaction-timing); }
+  .ready .theme-icon > span {
+    transition: opacity var(--interaction-timing), transform var(--interaction-timing);
+  }
 
   .copy-toast {
     transform: translateY(8px);
-    transition: opacity 180ms ease, transform 180ms ease;
+    transition: opacity var(--interaction-timing), transform var(--interaction-timing);
   }
 
   .copy-toast.is-visible { transform: translateY(0); }

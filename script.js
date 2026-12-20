@@ -20,7 +20,65 @@
 
   applyTheme();
 
+  function startTypingRoles() {
+    const output = document.querySelector('#typed-role');
+    const roles = document.querySelector('#role-list').textContent.split(', ');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let roleIndex = 0;
+    let count = 0;
+    let deleting = false;
+    let delay = 90;
+    let timer;
+
+    function step() {
+      const role = roles[roleIndex];
+      count += deleting ? -1 : 1;
+      output.textContent = role.slice(0, count);
+      delay = deleting ? 45 : 90;
+
+      if (!deleting && count === role.length) {
+        deleting = true;
+        delay = 1300;
+      } else if (deleting && count === 0) {
+        deleting = false;
+        roleIndex = (roleIndex + 1) % roles.length;
+        delay = 250;
+      }
+
+      timer = setTimeout(step, delay);
+    }
+
+    function pause() {
+      clearTimeout(timer);
+      output.classList.add('is-paused');
+    }
+
+    function syncAnimation() {
+      pause();
+      output.classList.toggle('is-typing', !reducedMotion.matches);
+      if (reducedMotion.matches) {
+        roleIndex = 0;
+        count = 0;
+        deleting = false;
+        delay = 90;
+        output.textContent = roles[0];
+      } else if (!document.hidden) {
+        output.textContent = roles[roleIndex].slice(0, count);
+        output.classList.remove('is-paused');
+        timer = setTimeout(step, delay);
+      }
+    }
+
+    document.addEventListener('visibilitychange', syncAnimation);
+    reducedMotion.addEventListener('change', syncAnimation);
+    // Suspend pending work when navigating away, including back/forward cache.
+    window.addEventListener('pagehide', pause);
+    window.addEventListener('pageshow', syncAnimation);
+    syncAnimation();
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    startTypingRoles();
     const themeToggle = document.querySelector('.theme-toggle');
     const themeLabel = document.querySelector('#theme-label');
     const emailLink = document.querySelector('#email-link');

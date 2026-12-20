@@ -91,11 +91,35 @@ h1 {
   line-height: 1.12;
 }
 
-.role { margin: 0; color: var(--accent); font-weight: 650; }
+.role { margin: 0; color: var(--accent); font-weight: 650; min-block-size: 1.55em; }
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#typed-role { overflow-wrap: anywhere; }
+
+#typed-role.is-typing::after {
+  content: "";
+  display: inline-block;
+  inline-size: 2px;
+  block-size: .9em;
+  margin-inline-start: .18em;
+  vertical-align: -.08em;
+  background: currentColor;
+}
+
 .bio { margin: 22px 0 18px; color: var(--muted); }
 .skills { margin: 0; padding: 0; list-style: none; }
 
 .skills li {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
   padding: 5px 12px;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -252,6 +276,13 @@ button:focus-visible, button:active {
 
 /* Enable motion after the initial theme has been applied. */
 @media (prefers-reduced-motion: no-preference) {
+  #typed-role.is-typing::after { animation: role-cursor 1s step-end infinite; }
+  #typed-role.is-paused::after { animation-play-state: paused; }
+
+  @keyframes role-cursor {
+    50% { opacity: 0; }
+  }
+
   .ready :is(body, .profile, .monogram, .role, .bio, li, footer, a, button) {
     transition: background-color var(--interaction-timing), color var(--interaction-timing),
       border-color var(--interaction-timing), box-shadow var(--interaction-timing),

@@ -33,11 +33,15 @@
         <a href="https://github.com/your-username">GitHub</a>
         <a href="https://www.linkedin.com/in/your-username/">LinkedIn</a>
       </nav>
-      <div class="copy-area">
-        <button type="button" id="copy-email" hidden>Copy email</button>
-        <span id="copy-status" role="status"></span>
-      </div>
+      <button type="button" id="copy-email" hidden>
+        <span class="copy-label">Copy email</span>
+        <span class="copied-label"><span aria-hidden="true">✓</span> Copied!</span>
+      </button>
     </footer>
   </main>
+  <div class="copy-toast" id="copy-toast">
+    <div id="copy-status" aria-live="polite" aria-atomic="true"></div>
+    <input id="manual-email" aria-label="Email address" type="text" readonly hidden>
+  </div>
 </body>
 </html>

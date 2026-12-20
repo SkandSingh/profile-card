@@ -21,8 +21,12 @@
     const emailLink = document.querySelector('#email-link');
     const copyButton = document.querySelector('#copy-email');
     const copyStatus = document.querySelector('#copy-status');
+    const copyToast = document.querySelector('#copy-toast');
+    const manualEmail = document.querySelector('#manual-email');
     const email = emailLink.getAttribute('href').slice('mailto:'.length);
     let statusTimer;
+    let toastResetTimer;
+    let copyPending = false;
 
     function isDark() {
       return chosenTheme ? chosenTheme === 'dark' : systemTheme.matches;
@@ -50,40 +54,42 @@
       }
     });
 
-    function copyWithSelection() {
-      // Some browsers restrict the Clipboard API when opening local files.
-      const field = document.createElement('textarea');
-      field.value = email;
-      field.readOnly = true;
-      field.style.position = 'fixed';
-      field.style.opacity = '0';
-      document.body.append(field);
-      field.select();
-      field.setSelectionRange(0, email.length);
-      try {
-        return document.execCommand('copy');
-      } catch {
-        return false;
-      } finally {
-        field.remove();
-        copyButton.focus();
-      }
+    function hideCopyFeedback() {
+      copyButton.classList.remove('is-copied');
+      copyToast.classList.remove('is-visible');
+      manualEmail.hidden = true;
+      // Keep the message in place while the toast fades out.
+      toastResetTimer = setTimeout(() => { copyStatus.textContent = ''; }, 180);
     }
 
+    manualEmail.addEventListener('blur', hideCopyFeedback);
+    manualEmail.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') copyButton.focus();
+    });
+
     copyButton.addEventListener('click', async () => {
+      if (copyPending) return;
+      copyPending = true;
       clearTimeout(statusTimer);
-      copyStatus.textContent = '';
-      let copied = false;
+      clearTimeout(toastResetTimer);
       try {
         await navigator.clipboard.writeText(email);
-        copied = true;
+        copyButton.classList.add('is-copied');
+        copyStatus.textContent = 'Email copied to clipboard';
+        copyToast.classList.add('is-visible');
+        statusTimer = setTimeout(hideCopyFeedback, 2000);
       } catch {
-        copied = copyWithSelection();
+        // Leave the address selected until the user leaves the field.
+        copyButton.classList.remove('is-copied');
+        copyStatus.textContent = 'Press Ctrl/Cmd+C to copy';
+        copyToast.classList.add('is-visible');
+        manualEmail.value = email;
+        manualEmail.hidden = false;
+        manualEmail.focus();
+        manualEmail.select();
+      } finally {
+        copyPending = false;
       }
-      copyStatus.textContent = copied ? 'Copied!' : 'Copy unavailable. Use the Email link.';
-      statusTimer = setTimeout(() => {
-        copyStatus.textContent = '';
-      }, 2400);
     });
   });
 })();
